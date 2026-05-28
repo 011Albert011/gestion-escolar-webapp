@@ -1,43 +1,20 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# Dependencias de Node (la más pesada)
+node_modules/
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+# Archivos de caché y configuración local de Angular
+.angular/
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
+# Carpetas de compilación (producción)
+dist/
+tmp/
+out-tsc/
+bazel-out/
 
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
-
-# System files
+# Archivos del sistema operativo o del editor de código
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+
+# Archivos de variables de entorno (por seguridad)
+.env

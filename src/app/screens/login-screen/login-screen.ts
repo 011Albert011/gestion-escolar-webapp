@@ -1,0 +1,95 @@
+import { Component, OnInit } from '@angular/core';
+import { SHARED_IMPORTS } from '../../shared/shared.imports';
+import { Router } from '@angular/router';
+import { AuthServices } from '../../services/auth-services';
+import { NotificationService } from '../../services/tools/notification-service';
+
+@Component({
+  selector: 'app-login-screen',
+  imports: [
+    ...SHARED_IMPORTS
+  ],
+  templateUrl: './login-screen.html',
+  styleUrl: './login-screen.scss',
+})
+
+export class LoginScreen implements OnInit{
+  //Aquí van las variables globales
+  public username: string = '';
+  public password: string = '';
+  public load: boolean = false;
+  public errors: any = {};
+  public type: string = "password";
+
+  constructor(
+    public router: Router,
+    public authServices: AuthServices,
+    public notificationService: NotificationService
+  ){}
+
+  ngOnInit(): void {
+
+  }
+
+  public login(){
+    // Inicializo el objeto de errores para evitar que se muestren errores anteriores o datos anteriores al momento de registrar un nuevo admin
+    this.errors = {};
+    console.log("Datos del user: ", this.username, this.password);
+
+    // Validar datos y mostrar errores
+    this.errors = this.authServices.validarLogin(this.username, this.password);
+    //Verificamos si el objeto de errores está vacío, lo que indica que no hay errores de validación
+    if(Object.keys(this.errors).length > 0){
+      return;
+    }
+
+    console.log("Datos de login válidos...");
+    this.load = true;
+
+    //Agregamos la función para llamar a la función en authServices y realizamos el login
+    this.authServices.login(this.username, this.password).subscribe({
+      next: (response) => {
+        console.log("Respuesta del login: ", response);
+        // Guardar el token de sesión y los datos del usuario en cookies
+        this.authServices.saveUserData(response);
+        // Redirigir al usuario a la página principal después del login exitoso
+        const role = response.rol;
+        if(role === 'admin'){
+          this.router.navigate(['home']);
+        } else if(role === 'maestro'){
+          this.router.navigate(['home']);
+        } else if(role === 'alumno'){
+          this.router.navigate(['home']);
+        } else{
+          this.router.navigate(['home']);
+        }
+
+        this.load = false;
+      },
+      error: (error) => {
+        console.error("Error en el login: ", error);
+        this.load = false;
+
+        this.notificationService.error("Error en el login: " + error.message);
+        if(error.status === 401){
+          this.errors.general = "Credenciales incorrectas";
+        } else{
+          this.errors.general = "Error en el servidor, por favor inténtelo más tarde";
+        }
+      }
+    });
+  }
+
+  public registrar(){
+    this.router.navigate(['registro-usuarios']);
+  }
+
+  public showPassword(){
+    if(this.type === 'password'){
+      this.type = 'text';
+    }
+    else{
+      this.type = 'password';
+    }
+  }
+}
